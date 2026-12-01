@@ -2,7 +2,6 @@ name: Decompile Floors LuaJIT
 on:
   push:
     paths:
-      - 'floors_bc.lua'
       - '.github/workflows/decompile-iv.yml'
 jobs:
   decompile:
@@ -13,8 +12,10 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/marsinator358/luajit-decompiler-v2.git /tmp/ljdv2
           cmake -S /tmp/ljdv2 -B /tmp/ljdv2/build && cmake --build /tmp/ljdv2/build -j
-          /tmp/ljdv2/build/luajit-decompiler-v2 floors_bc.lua -o floors.lua
+          mkdir -p /tmp/out
+          /tmp/ljdv2/build/luajit-decompiler-v2 floors_bc.lua -o /tmp/out/ || /tmp/ljdv2/build/luajit-decompiler-v2 -o /tmp/out floors_bc.lua || /tmp/ljdv2/build/luajit-decompiler-v2 floors_bc.lua
+          find /tmp/out . -maxdepth 2 -name "*.lua"
       - uses: actions/upload-artifact@v4
         with:
           name: floors-decompiled
-          path: floors.lua
+          path: /tmp/out/floors*.lua
