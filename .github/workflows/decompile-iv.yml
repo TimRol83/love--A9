@@ -1,22 +1,20 @@
-name: Decompile IV LuaJIT Bytecode
+name: Decompile Floors LuaJIT
 on:
   push:
     paths:
-      - 'iv_bytecode.zip'
+      - 'floors_bc.lua'
       - '.github/workflows/decompile-iv.yml'
 jobs:
   decompile:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decompile all lua files
+      - name: Build and run luajit-decompiler-v2
         run: |
-          git clone --depth 1 https://github.com/Dr-MTN/luajit-decompiler.git /tmp/ljd
-          mkdir -p /tmp/in /tmp/out
-          unzip -q iv_bytecode.zip -d /tmp/in
-          python3 /tmp/ljd/main.py -r /tmp/in -o /tmp/out -c
-          cd /tmp/out && zip -qry "$GITHUB_WORKSPACE/iv_sources.zip" .
+          git clone --depth 1 https://github.com/marsinator358/luajit-decompiler-v2.git /tmp/ljdv2
+          cmake -S /tmp/ljdv2 -B /tmp/ljdv2/build && cmake --build /tmp/ljdv2/build -j
+          /tmp/ljdv2/build/luajit-decompiler-v2 floors_bc.lua -o floors.lua
       - uses: actions/upload-artifact@v4
         with:
-          name: iv-decompiled-lua
-          path: iv_sources.zip
+          name: floors-decompiled
+          path: floors.lua
