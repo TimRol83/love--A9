@@ -1,4 +1,4 @@
-name: Build LOVE iOS IPA
+name: Build LOVE 11.5 iOS IPA
 on:
   push:
   workflow_dispatch:
@@ -6,16 +6,18 @@ jobs:
   build-ios-ipa:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout LOVE 11.5
+        run: |
+          git clone --depth 1 --branch 11.5 https://github.com/love2d/love.git love-src
       - name: Fetch love-apple-dependencies
         run: |
-          git clone --depth 1 https://github.com/love2d/love-apple-dependencies.git /tmp/love-deps
-          mkdir -p platform/xcode/ios
-          cp -R /tmp/love-deps/iOS/libraries platform/xcode/ios/libraries
-          cp -R /tmp/love-deps/shared platform/xcode/shared
+          git clone --depth 1 --branch 11.x https://github.com/love2d/love-apple-dependencies.git /tmp/love-deps || git clone --depth 1 https://github.com/love2d/love-apple-dependencies.git /tmp/love-deps
+          mkdir -p love-src/platform/xcode/ios
+          cp -R /tmp/love-deps/iOS/libraries love-src/platform/xcode/ios/libraries
+          cp -R /tmp/love-deps/shared love-src/platform/xcode/shared 2>/dev/null || true
       - name: Build love-ios
         run: |
-          xcodebuild -project platform/xcode/love.xcodeproj -target love-ios -configuration Release -sdk iphoneos -arch arm64 IPHONEOS_DEPLOYMENT_TARGET=13.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO SYMROOT="$PWD/build" build
+          xcodebuild -project love-src/platform/xcode/love.xcodeproj -target love-ios -configuration Release -sdk iphoneos -arch arm64 IPHONEOS_DEPLOYMENT_TARGET=13.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO SYMROOT="$PWD/build" build
       - name: Package IPA
         run: |
           brew list ldid >/dev/null 2>&1 || brew install ldid
@@ -31,11 +33,11 @@ jobs:
               ldid -S "$f"
             fi
           done < <(find "$A" -type f \( -name '*.dylib' -o -perm -u+x \))
-          ldid -Splatform/xcode/love.entitlements "$A/love"
-          (cd "$STAGE" && zip -qry -9 "../love-12.0-ios13-arm64.ipa" Payload)
+          ldid -Slove-src/platform/xcode/love.entitlements "$A/love"
+          (cd "$STAGE" && zip -qry -9 "../love-11.5-ios13-arm64.ipa" Payload)
           rm -rf "$STAGE"
       - uses: actions/upload-artifact@v4
         with:
-          name: love-12.0-ios13-arm64-ipa
-          path: dist/love-12.0-ios13-arm64.ipa
+          name: love-11.5-ios13-arm64-ipa
+          path: dist/love-11.5-ios13-arm64.ipa
           if-no-files-found: error
