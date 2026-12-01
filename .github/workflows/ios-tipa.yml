@@ -1,22 +1,22 @@
-name: Build LÖVE iOS TIPA
+name: Build LOVE iOS IPA
 on:
   push:
   workflow_dispatch:
 jobs:
-  build-ios-tipa:
+  build-ios-ipa:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Fetch love-apple-dependencies
         run: |
-          git clone --depth 1 https://://github.com /tmp/love-deps
+          git clone --depth 1 https://github.com/love2d/love-apple-dependencies.git /tmp/love-deps
           mkdir -p platform/xcode/ios
           cp -R /tmp/love-deps/iOS/libraries platform/xcode/ios/libraries
           cp -R /tmp/love-deps/shared platform/xcode/shared
       - name: Build love-ios
         run: |
           xcodebuild -project platform/xcode/love.xcodeproj -target love-ios -configuration Release -sdk iphoneos -arch arm64 IPHONEOS_DEPLOYMENT_TARGET=13.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO SYMROOT="$PWD/build" build
-      - name: Package TrollStore TIPA
+      - name: Package IPA
         run: |
           brew list ldid >/dev/null 2>&1 || brew install ldid
           APP=$(find build -name "*.app" -path "*Release-iphoneos*" | head -n 1)
@@ -31,11 +31,11 @@ jobs:
               ldid -S "$f"
             fi
           done < <(find "$A" -type f \( -name '*.dylib' -o -perm -u+x \))
-          ldid -Sci/trollstore.entitlements "$A/love"
-          (cd "$STAGE" && zip -qry -9 "../love-12.0-ios-trollstore.tipa" Payload)
+          ldid -Splatform/xcode/love.entitlements "$A/love"
+          (cd "$STAGE" && zip -qry -9 "../love-12.0-ios13-arm64.ipa" Payload)
           rm -rf "$STAGE"
       - uses: actions/upload-artifact@v4
         with:
-          name: love-12.0-ios-trollstore-tipa
-          path: dist/love-12.0-ios-trollstore.tipa
+          name: love-12.0-ios13-arm64-ipa
+          path: dist/love-12.0-ios13-arm64.ipa
           if-no-files-found: error
