@@ -1,0 +1,41 @@
+name: Build LÖVE iOS TIPA
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build-ios-tipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch love-apple-dependencies
+        run: |
+          git clone --depth 1 https://://github.com /tmp/love-deps
+          mkdir -p platform/xcode/ios
+          cp -R /tmp/love-deps/iOS/libraries platform/xcode/ios/libraries
+          cp -R /tmp/love-deps/shared platform/xcode/shared
+      - name: Build love-ios
+        run: |
+          xcodebuild -project platform/xcode/love.xcodeproj -target love-ios -configuration Release -sdk iphoneos -arch arm64 IPHONEOS_DEPLOYMENT_TARGET=13.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO SYMROOT="$PWD/build" build
+      - name: Package TrollStore TIPA
+        run: |
+          brew list ldid >/dev/null 2>&1 || brew install ldid
+          APP=$(find build -name "*.app" -path "*Release-iphoneos*" | head -n 1)
+          STAGE="dist/stage"
+          rm -rf "$STAGE"; mkdir -p "$STAGE/Payload"
+          ditto "$APP" "$STAGE/Payload/love.app"
+          A="$STAGE/Payload/love.app"
+          find "$A" -name '_CodeSignature' -type d -prune -exec rm -rf {} +
+          rm -f "$A/embedded.mobileprovision"
+          while IFS= read -r f; do
+            if file "$f" | grep -q 'Mach-O' && [ "$f" != "$A/love" ]; then
+              ldid -S "$f"
+            fi
+          done < <(find "$A" -type f \( -name '*.dylib' -o -perm -u+x \))
+          ldid -Sci/trollstore.entitlements "$A/love"
+          (cd "$STAGE" && zip -qry -9 "../love-12.0-ios-trollstore.tipa" Payload)
+          rm -rf "$STAGE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: love-12.0-ios-trollstore-tipa
+          path: dist/love-12.0-ios-trollstore.tipa
+          if-no-files-found: error
