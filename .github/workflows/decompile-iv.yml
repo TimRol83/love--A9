@@ -1,21 +1,25 @@
-name: Decompile Floors LuaJIT
+name: Decompile IV2 LuaJIT
 on:
   push:
     paths:
-      - '.github/workflows/decompile-iv.yml'
+      - "iv_raw_lua.zip"
+      - ".github/workflows/decompile-iv.yml"
 jobs:
   decompile:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build and run luajit-decompiler-v2
+      - name: Build luajit-decompiler-v2
         run: |
-          git clone --depth 1 https://github.com/marsinator358/luajit-decompiler-v2.git /tmp/ljdv2
+          git clone --depth 1 https://github.com /tmp/ljdv2
           cmake -S /tmp/ljdv2 -B /tmp/ljdv2/build && cmake --build /tmp/ljdv2/build -j
-          mkdir -p /tmp/out
-          /tmp/ljdv2/build/luajit-decompiler-v2 floors_bc.lua -o /tmp/out/ || /tmp/ljdv2/build/luajit-decompiler-v2 -o /tmp/out floors_bc.lua || /tmp/ljdv2/build/luajit-decompiler-v2 floors_bc.lua
-          find /tmp/out . -maxdepth 2 -name "*.lua"
+      - name: Decompile all IV2 Lua files
+        run: |
+          mkdir -p /tmp/in /tmp/out
+          unzip -q iv_raw_lua.zip -d /tmp/in
+          /tmp/ljdv2/build/luajit-decompiler-v2 /tmp/in -o /tmp/out -r -s
+          cd /tmp/out && zip -q -r /tmp/iv2-decompiled-lua.zip .
       - uses: actions/upload-artifact@v4
         with:
-          name: floors-decompiled
-          path: /tmp/out/floors*.lua
+          name: iv2-decompiled-lua
+          path: /tmp/iv2-decompiled-lua.zip
