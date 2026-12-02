@@ -1,6 +1,5 @@
 name: Build LOVE 11.5 iOS IPA
 on:
-  push:
   workflow_dispatch:
 jobs:
   build-ios-ipa:

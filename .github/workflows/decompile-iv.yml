@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build luajit-decompiler-v2
         run: |
-          git clone --depth 1 https://github.commarsinator358/luajit-decompiler-v2.git /tmp/ljdv2
+          git clone --depth 1 https://github.com /tmp/ljdv2
           cmake -S /tmp/ljdv2 -B /tmp/ljdv2/build && cmake --build /tmp/ljdv2/build -j
       - name: Decompile all IV2 Lua files
         run: |
