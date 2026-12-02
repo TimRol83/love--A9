@@ -6,20 +6,21 @@ on:
       - ".github/workflows/decompile-iv.yml"
 jobs:
   decompile:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - name: Build luajit-decompiler-v2
         run: |
-          git clone --depth 1 https://github.com/marsinator358/luajit-decompiler-v2.git /tmp/ljdv2
-          cd /tmp/ljdv2 && (make -j4 || g++ -std=c++20 -O2 -pthread $(find . -name "*.cpp") -o luajit-decompiler-v2)
+          git clone --depth 1 https://github.com/marsinator358/luajit-decompiler-v2.git C:\Tmp\ljdv2
+          msbuild C:\Tmp\ljdv2\Runtime.vcxproj /p:Configuration=Release /p:Platform=x64 || msbuild $(gci C:\Tmp\ljdv2 -Filter *.vcxproj | Select -First 1 -ExpandProperty FullName) /p:Configuration=Release /p:Platform=x64
       - name: Decompile all IV2 Lua files
         run: |
-          mkdir -p /tmp/in /tmp/out
-          unzip -q iv_raw_lua.zip -d /tmp/in
-          /tmp/ljdv2/luajit-decompiler-v2 /tmp/in -o /tmp/out -r -s
-          cd /tmp/out && zip -q -r /tmp/iv2-decompiled-lua.zip .
+          mkdir C:\Tmp\in, C:\Tmp\out -Force | Out-Null
+          Expand-Archive -iv_raw_lua.zip -DestinationPath C:\Tmp\in -Force
+          $exe = (gci C:\Tmp\ljdv2 -Recurse -Filter *luajit-decompiler-v2.exe | Select -First 1 -ExpandProperty FullName)
+          & $exe C:\Tmp\in -o C:\Tmp\out -r -s
+          Compress-Archive -Path C:\Tmp\out\* -DestinationPath C:\Tmp\iv2-decompiled-lua.zip -Force
       - uses: actions/upload-artifact@v4
         with:
           name: iv2-decompiled-lua
-          path: /tmp/iv2-decompiled-lua.zip
+          path: C:\Tmp\iv2-decompiled-lua.zip
