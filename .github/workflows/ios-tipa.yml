@@ -27,6 +27,7 @@ jobs:
           make -C /tmp/luajit-src -j$(sysctl -n hw.ncpu) \
             HOST_CC="clang -arch arm64" \
             CROSS="$(dirname $(xcrun --sdk iphoneos -f clang))/" \
+            CC="clang" \
             TARGET_FLAGS="-arch arm64 -isysroot $ISDK -miphoneos-version-min=13.0" \
             TARGET_SYS=iOS \
             BUILDMODE=static
