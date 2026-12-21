@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 jobs:
   build-ios-ipa:
-    runs-on: macos-26
+    runs-on: macos-15
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -21,6 +21,7 @@ jobs:
           cp -R /tmp/love-deps/shared love-src/platform/xcode/shared 2>/dev/null || true
 
           gh repo clone LuaJIT/LuaJIT /tmp/luajit-src -- --depth 1 --branch v2.1
+          export MACOSX_DEPLOYMENT_TARGET=11.0
           ISDK=$(xcrun --sdk iphoneos --show-sdk-path)
           make -C /tmp/luajit-src clean
           make -C /tmp/luajit-src -j$(sysctl -n hw.ncpu) \
