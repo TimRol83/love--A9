@@ -31,8 +31,8 @@ jobs:
             TARGET_FLAGS="-arch arm64 -isysroot $ISDK -miphoneos-version-min=13.0" \
             TARGET_SYS=iOS \
             BUILDMODE=static
-          LUADIR=$(find love-src/platform/xcode/ios/libraries -name "libluajit.a" -exec dirname {} \; | head -n 1)
-          cp -f /tmp/luajit-src/src/libluajit.a "$LUADIR/libluajit.a"
+          find love-src/platform/xcode -name "libluajit.a" -exec cp -f /tmp/luajit-src/src/libluajit.a {} \;
+          find love-src/platform/xcode -name "libluajit.a" -ls
       - name: Build love-ios
         run: |
           xcodebuild -project love-src/platform/xcode/love.xcodeproj -target love-ios -configuration Release -sdk iphoneos -arch arm64 IPHONEOS_DEPLOYMENT_TARGET=13.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO SYMROOT="$PWD/build" build
