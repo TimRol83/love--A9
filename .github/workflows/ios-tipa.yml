@@ -4,9 +4,12 @@ on:
     paths:
       - '.github/workflows/ios-tipa.yml'
   workflow_dispatch:
+concurrency:
+  group: build-ios-ipa
+  cancel-in-progress: true
 jobs:
   build-ios-ipa:
-    runs-on: macos-15
+    runs-on: macos-latest
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
